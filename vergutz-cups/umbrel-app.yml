@@ -1,0 +1,53 @@
+manifestVersion: 1
+id: vergutz-cups
+storage:
+  dataRoot: data
+category: networking
+name: CUPS Print Server
+version: "26.12.01"
+icon: https://raw.githubusercontent.com/OpenPrinting/cups/bf45db4367b24aa5044fd256003a681fe4210e36/doc/images/cups.png
+tagline: Share the USB printers plugged into your Umbrel with your whole network
+description: >-
+  Turn your Umbrel into a print server. Plug a USB printer into your Umbrel,
+  add it once in CUPS, and every phone, tablet and computer on your network
+  can print to it.
+
+
+  Setup:
+
+
+  - Open the app, go to Administration and click Add Printer. Log in as admin
+  with the password shown in Umbrel for this app.
+
+  - Pick your USB printer from the Local Printers list, choose its driver, and
+  tick "Share This Printer".
+
+  - iPhones, iPads, Macs and most Android phones find the shared printer on
+  their own (AirPrint/Mopria).
+
+  - On Windows, add a printer by address:
+  http://umbrel.local:631/printers/PRINTER_NAME (use the name you gave it in
+  CUPS).
+
+
+  Printing is open to every device on your local network. The CUPS
+  administration pages are protected by the admin password, not by your
+  Umbrel login.
+releaseNotes: ""
+
+developer: OpenPrinting
+website: https://openprinting.github.io/cups/
+dependencies: []
+repo: https://github.com/anujdatar/cups-docker
+support: https://github.com/anujdatar/cups-docker/issues
+
+port: 631
+gallery: []
+path: ""
+
+defaultUsername: "admin"
+defaultPassword: ""
+deterministicPassword: true
+
+submitter: Thomas Vergutz
+submission: https://github.com/Vergutz/UmbrelPrintServer

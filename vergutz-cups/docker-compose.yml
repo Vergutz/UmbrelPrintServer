@@ -1,0 +1,29 @@
+version: "3.7"
+
+services:
+  server:
+    # CUPS with HP (hplip), Gutenprint, foo2zjs and other common drivers.
+    # Multi-arch (amd64, arm64, arm/v7), rebuilt monthly by upstream.
+    image: anujdatar/cups:26.12.01
+    # Host networking so other devices reach IPP on port 631 directly and
+    # CUPS can announce printers on the LAN (Bonjour/AirPrint). This also
+    # serves the CUPS web UI on port 631, which is the manifest port.
+    network_mode: host
+    restart: on-failure
+    environment:
+      CUPSADMIN: admin
+      CUPSPASSWORD: ${APP_PASSWORD}
+      TZ: America/Sao_Paulo
+    volumes:
+      # cupsd.conf, printers.conf and PPDs, so added printers survive restarts
+      - ${APP_DATA_DIR}/data/cups:/etc/cups
+      # The whole USB bus is bind-mounted (rather than listed under devices:)
+      # so a printer plugged in after the app starts is still seen.
+      - /dev/bus/usb:/dev/bus/usb
+      # Host D-Bus lets CUPS publish shared printers through umbrelOS's own
+      # Avahi daemon instead of running a second mDNS responder.
+      - /run/dbus:/run/dbus:ro
+    # Allow access to USB character devices (major 189) only, instead of
+    # running the container privileged.
+    device_cgroup_rules:
+      - "c 189:* rmw"

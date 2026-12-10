@@ -1,0 +1,30 @@
+# Vergutz Umbrel App Store
+
+A community app store for umbrelOS with one app:
+
+- **CUPS Print Server** (`vergutz-cups`): shares the USB printers plugged into the Umbrel with every device on the local network.
+
+## Add this store to Umbrel
+
+1. In Umbrel, open **App Store**, click the three dots in the top-right corner and choose **Community App Stores**.
+2. Paste `https://github.com/Vergutz/UmbrelPrintServer` and click **Add**.
+3. Open the store and install **CUPS Print Server**.
+
+## Using the print server
+
+1. Open the app from the Umbrel home screen (it runs at `http://umbrel.local:631`).
+2. Go to **Administration → Add Printer** and log in as `admin` with the password Umbrel shows for the app.
+3. Choose the USB printer under **Local Printers**, pick its driver and tick **Share This Printer**.
+4. Phones, tablets and Macs should find the printer on their own. On Windows, add it by address: `http://umbrel.local:631/printers/<printer name>`.
+
+## How it is built
+
+| What | Why |
+| --- | --- |
+| Image `anujdatar/cups:26.12.01` | Maintained multi-arch CUPS image with HP, Gutenprint and foo2zjs drivers |
+| `network_mode: host` | Clients reach IPP on port 631 and printers are announced on the LAN |
+| `/dev/bus/usb` mount with cgroup rule `c 189:* rmw` | USB printer access, including printers plugged in later, without running privileged |
+| `/run/dbus` (read-only) | Publishes shared printers through umbrelOS's own Avahi for AirPrint/Bonjour discovery |
+| `${APP_DATA_DIR}/data/cups` → `/etc/cups` | Added printers and settings survive restarts and updates |
+
+The image is pinned by tag only, not by digest. To update, change the tag in `vergutz-cups/docker-compose.yml` and `version` in `vergutz-cups/umbrel-app.yml` to a newer monthly release (`YY.MM.01`).
