@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: networking
 name: CUPS Print Server
-version: "26.12.01"
+version: "26.12.01-1"
 icon: https://raw.githubusercontent.com/OpenPrinting/cups/bf45db4367b24aa5044fd256003a681fe4210e36/doc/images/cups.png
 tagline: Share the USB printers plugged into your Umbrel with your whole network
 description: >-
@@ -30,10 +30,14 @@ description: >-
   CUPS).
 
 
-  Printing is open to every device on your local network. The CUPS
-  administration pages are protected by the admin password, not by your
-  Umbrel login.
-releaseNotes: ""
+  Printing is open to every device on your local network on port 631. The
+  CUPS web interface opens through Umbrel, behind your Umbrel login, and its
+  administration pages also ask for the admin password.
+releaseNotes: >-
+  The CUPS web interface now opens on its own port, behind your Umbrel login,
+  so it also works when you reach your Umbrel remotely (for example through
+  Tailscale). Printing still uses port 631. The admin password is no longer
+  printed in the app log.
 
 developer: OpenPrinting
 website: https://openprinting.github.io/cups/
@@ -41,7 +45,7 @@ dependencies: []
 repo: https://github.com/anujdatar/cups-docker
 support: https://github.com/anujdatar/cups-docker/issues
 
-port: 631
+port: 6631
 gallery: []
 path: ""
 

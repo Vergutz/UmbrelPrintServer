@@ -1,15 +1,22 @@
 version: "3.7"
 
 services:
+  app_proxy:
+    environment:
+      APP_HOST: vergutz-cups_web_1
+      APP_PORT: 80
+
   server:
     # CUPS with HP (hplip), Gutenprint, foo2zjs and other common drivers.
     # Multi-arch (amd64, arm64, arm/v7), rebuilt monthly by upstream.
     image: anujdatar/cups:26.12.01
     # Host networking so other devices reach IPP on port 631 directly and
-    # CUPS can announce printers on the LAN (Bonjour/AirPrint). This also
-    # serves the CUPS web UI on port 631, which is the manifest port.
+    # CUPS can announce printers on the LAN (Bonjour/AirPrint).
     network_mode: host
     restart: on-failure
+    # Run the upstream entrypoint without its "bash -x" shebang, which would
+    # print the admin password to the container log.
+    command: ["bash", "/entrypoint.sh"]
     environment:
       CUPSADMIN: admin
       CUPSPASSWORD: ${APP_PASSWORD}
@@ -27,3 +34,30 @@ services:
     # running the container privileged.
     device_cgroup_rules:
       - "c 189:* rmw"
+
+  web:
+    # Relays the CUPS web UI to the Umbrel app port, behind the Umbrel login.
+    # CUPS only accepts the hostname "localhost" on loopback connections, so
+    # remote access that reaches the Umbrel through localhost (for example
+    # Tailscale) is refused on port 631. Through this relay, CUPS sees the
+    # container's network address and accepts any hostname.
+    image: nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    restart: on-failure
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        printf '%s\n'
+        'server {'
+        '  listen 80;'
+        '  client_max_body_size 0;'
+        '  location / {'
+        '    proxy_pass http://host.docker.internal:631;'
+        '    proxy_set_header Host $$http_host;'
+        '    proxy_read_timeout 300s;'
+        '  }'
+        '}'
+        > /etc/nginx/conf.d/default.conf
+        && exec nginx -g 'daemon off;'
