@@ -29,3 +29,13 @@ A community app store for umbrelOS with one app:
 | `${APP_DATA_DIR}/data/cups` → `/etc/cups` | Added printers and settings survive restarts and updates |
 
 The image is pinned by tag only, not by digest. To update, change the tag in `vergutz-cups/docker-compose.yml` and `version` in `vergutz-cups/umbrel-app.yml` to a newer monthly release (`YY.MM.01`).
+
+## Screen on the Umbrel box (browser + print folder)
+
+`kiosk-install.sh` sets up a normal browser window on the Umbrel's own screen and a print folder: any PDF saved into `Imprimir` (in the kiosk user's home folder) is printed on `DeskJet2130` and then deleted. In the browser: Ctrl+P, **Save as PDF**, save into `Imprimir`.
+
+umbrelOS updates wipe what is installed on the system, so the installer registers `kiosk-setup.sh` in umbrelOS's `custom-hooks/pre-start` hook (umbrelOS 1.7.2 or newer), which runs it at every boot and reinstalls whatever is missing. Install once, in the umbrelOS terminal:
+
+```
+curl -fsSL https://raw.githubusercontent.com/Vergutz/UmbrelPrintServer/main/kiosk-install.sh | sudo bash
+```
